@@ -1,0 +1,231 @@
+---
+title: "FOODB PTFI "
+output: html_notebook
+---
+
+This is an [R Markdown](http://rmarkdown.rstudio.com) Notebook. When you execute code within the notebook, the results appear beneath the code. 
+
+Try executing this chunk by clicking the *Run* button within the chunk or by placing your cursor inside it and pressing *Cmd+Shift+Enter*. 
+
+```{r}
+countries <- c("AF",
+               "American Samoa",
+               "Arabian Gulf States",
+               "Argentina",
+               "Armenia",
+               "Australia",
+               "Austria",
+               "Bagladesh",
+               "Bahrain",
+               "Bangladesh",
+               "Belgium",
+               "Belize",
+               "Bolivia",
+               "Brazil",
+               "Bulgaria",
+               "Burma",
+               "Cambodia",
+               "Cameroon",
+               "Canada",
+               "Caribbean",
+               "Central America",
+               "Chile",
+               "China",
+               "Colombia",
+               "Congo",
+               "Cook Islands",
+               "Costa Rica",
+               "Croatia",
+               "Cuba",
+               "Cyprus",
+               "Czech Republic",
+               "Denmark",
+               "East Africa",
+               "East Asia",
+               "Ecuador",
+               "Egypt",
+               "El Salvador",
+               "Estonia",
+               "Ethiopia",
+               "EU",
+               "Faroe Islands",
+               "Fiji",
+               "Finland",
+               "France",
+               "French Polynesia",
+               "Gambia",
+               "Germany",
+               "Global",
+               "Greenland",
+               "Guam",
+               "Iceland",
+               "India",
+               "Indonesia",
+               "Iran",
+               "Iraq",
+               "Ireland",
+               "Israel",
+               "Italy",
+               "Itay",
+               "Japan",
+               "Kenya",
+               "Kiribati",
+               "Korea",
+               "Kuwait",
+               "Kyrgyzstan",
+               "Laos",
+               "Latin America",
+               "Lesotho",
+               "Lithuania",
+               "Malawi",
+               "Malaysia",
+               "Mali",
+               "Marshall Islands",
+               "Mexico",
+               "Micronesia",
+               "Middle/Near East",
+               "Mozambique",
+               "Nauru",
+               "Nepal",
+               "Netherlands",
+               "New Caledonia",
+               "New Zealand",
+               "Nicaragua",
+               "Nigeria",
+               "Niue",
+               "Northern Mariana Islands",
+               "Norway",
+               "Pacific Islands",
+               "Pakistan",
+               "Palau",
+               "Panama",
+               "Papua New Guinea",
+               "Peru",
+               "Philippines",
+               "Pitcairn Islands",
+               "Poland",
+               "Portugal",
+               "rest of world",
+               "Romania",
+               "Russia",
+               "Samoa",
+               "Saudi Arabia",
+               "Senegal",
+               "Serbia",
+               "Singapore",
+               "Slovakia",
+               "Slovenia",
+               "Solomon Islands",
+               "South Africa",
+               "Spain",
+               "Sri Lanka",
+               "Sudan",
+               "Sweden",
+               "Switzerland",
+               "Taiwan",
+               "Tanzania",
+               "Thailand",
+               "Netherlands",
+               "Togo",
+               "Tokelau",
+               "Tonga",
+               "Tunisia",
+               "Turkey",
+               "Tuvalu",
+               "Uganda",
+               "UK",
+               "Uruguay",
+               "USA",
+               "Vanuatu",
+               "Venezuela",
+               "Vietnam",
+               "Wallis and Futuna",
+               "West Africa",
+               "worldwide",
+               "Zambia",
+               "Zimbabwe")
+
+num_db <- c(1, 1, 1, 2, 1, 4, 3, 1, 2, 3, 2, 1, 1, 5, 1, 1, 2, 1, 8, 1, 1, 2, 2, 3, 1, 1, 2, 1, 1, 1, 2, 5, 1, 1, 2, 2, 1, 2, 2, 2, 1, 1, 4, 7, 2, 2, 6, 4, 2, 2, 2, 6, 6, 2, 1, 1, 1, 5, 1, 4, 5, 1, 1, 3, 1, 2, 1, 2, 1, 2, 3, 2, 1, 4, 2, 1, 2, 1, 2, 5, 1, 6, 2, 4, 1, 1, 5, 1, 3, 1, 2, 2, 3, 5, 1, 1, 2, 1, 1, 2, 1, 2, 2, 2, 4, 2, 1, 1, 4, 4, 4, 1, 5, 3, 2, 2, 5, 1, 1, 1, 1, 3, 4, 1, 2, 7, 2, 10, 1, 2, 5, 1, 2, 1, 1, 1)
+df <- data.frame(country = tolower(countries), num_db = num_db)  
+world_map <- map_data("world")
+world_map$region <- tolower(world_map$region)
+
+# Joining data with map
+
+merged <- merge(world_map, df, by.x = "region", by.y = "country", all.x = TRUE)
+#merged$num_db <- replace(merged$num_db, is.na(merged$num_db), 0)
+merged <- merged[order(merged$order),]
+
+na_rows <- is.na(merged$num_db)
+# Extract the countries for those rows
+na_countries <- merged$region[na_rows]
+# Remove duplicates
+na_countries_unique <- unique(na_countries)
+
+ggplot(data = merged, aes(x = long, y = lat, group = group, fill = num_db)) +
+  geom_polygon(color = "black") +
+  scale_fill_gradient(low = 'grey', high = 'orange', na.value = 'white') +
+  theme_minimal() +
+  labs(fill = "No. of Times Represented in Databases") +
+  theme(legend.position = "bottom") +
+  coord_fixed(1.3) 
+```
+
+```{r}
+# Load required libraries
+ library(dplyr)
+ library(ggplot2)
+
+library(readxl)
+ptfi_fs_FCDBs_Databases_20230626 <- read_excel("Desktop/PTFI/PTFI-FooDB/ptfi-fs-FCDBs-Databases-20230626.xlsx")
+View(ptfi_fs_FCDBs_Databases_20230626)
+ 
+ # Create the dataframe
+ df=ptfi_fs_FCDBs_Databases_20230626
+ names(df) <- gsub(" ", "", names(df))
+ na_rows <- is.na(df$NumberofFoodEntries)
+ # Extract the countries for those rows
+ na_database <- df$Database[na_rows]
+ print(na_database)
+ 
+#[1] "Nutrient Composition of Foods"                  
+# [2] "Composition of foods integrated dataset (CoFID)"
+ #[3] "International Dietary Data Expansion project" 
+
+ #Remove databases with NA 
+ df <- df[complete.cases(df$NumberofFoodEntries), ]
+ 
+   df$NumberofFoodEntries <- as.numeric(df$NumberofFoodEntries)
+#For some reason here, another food database with NA is not shown in the first code so I had to tun it again R only detects it when df$NumberofFoodEntries is converted to numeric variable.
+ #eliminate the NA database again....
+na_rows <- is.na(df$NumberofFoodEntries)
+ na_database <- df$Database[na_rows]
+ print(na_database)
+ 
+ 
+# [1] "International Network of Food Data Systems"
+ 
+ df <- df[complete.cases(df$NumberofFoodEntries), ]
+ # Print the countries with NA values
+ # Define the categories
+ df <- df %>%
+   mutate(Category = cut(NumberofFoodEntries,
+                         breaks = c(-Inf, 100, 200, 500, 1000, Inf),
+                         labels = c("<100", "101-200", "201-500", "501-1000", ">1000"),
+                         include.lowest = TRUE,
+                         right = FALSE))
+ 
+ # Create a bar plot
+ df %>%
+   group_by(Category) %>%
+   summarise(Count = n()) %>%
+   ggplot(aes(x = Category, y = Count, fill = Category)) +
+   geom_bar(stat = "identity") +
+   geom_text(aes(label = Count), vjust = -0.3) +
+   labs(x = "Number of Food Entries", y = "Number of Databases") +
+   theme_minimal() +
+   scale_fill_manual(values = c("<100" = "blue", "101-200" = "green", "201-500" = "red", "501-1000" = "purple", ">1000" = "orange"))
+ 
+```
+
+
