@@ -1,0 +1,142 @@
+---
+title: "ptfi-fd-db-meta-analysis-coverage"
+author: "MelanieOdenkirk"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+# Install required packages if not already installed
+#install.packages(c("ggplot2", "maps", "tidyverse", "readxl", "tidytext","mapproj"))
+
+# Load required libraries
+library(ggplot2)
+library(maps)
+library(tidyverse)
+library(readxl)
+library(tidytext)
+library(mapproj)
+
+```
+
+
+```{r}
+# Read the spreadsheet data
+# Replace "path_to_spreadsheet" with the actual path to your spreadsheet file
+data <- read_excel("R:/Group Members/Melanie Odenkirk/Metadata_analysis/ptfi-fs-main/ptfi-fs-FCDBs-Databases-20230629.xlsx")
+```
+
+
+
+
+```{r}
+data1 <- data[c(1,20)]
+
+
+# Function to split the column and create new columns
+split_column <- function(data1, Data_type, separator) {
+  # Split the column using the separator
+  split_values <- strsplit(data1[[Data_type]], split = separator)
+  
+  # Determine the maximum number of parts resulting from the split
+  max_parts <- max(lengths(split_values))
+  
+  # Create new columns and populate them with the split values
+  for (i in 1:max_parts) {
+    new_column_name <- paste0(Data_type, "_type", i)
+    data1[[new_column_name]] <- sapply(split_values, function(x) ifelse(length(x) >= i, x[i], NA))
+  }
+  
+  # Return the modified data frame
+  return(data1)
+}
+
+# Call the function to split the column by comma
+df <- split_column(data1, "Data_type", ",")
+
+```
+
+
+```{r}
+
+count_data <- data %>% 
+  group_by(Foodomics) %>% 
+  tally()
+
+ggplot(count_data, aes(x = Foodomics, y = n, fill = Foodomics)) +
+  geom_bar(stat = "identity",) +
+  labs(title = "Contains Foodomics Data",
+       x = "Specific Variable",
+       y = "Count")+
+  scale_fill_manual(values = c("yes" = "orange", "no" = "blue","Unk" = "green","NA" = "black") )
+
+
+```
+
+
+```{r}
+
+count_data <- data %>% 
+  group_by(Experimental) %>% 
+  tally()
+
+ggplot(count_data, aes(x = Experimental, y = n, fill = Experimental)) +
+  geom_bar(stat = "identity",) +
+  labs(title = "Contains Experimental Data",
+       x = "Specific Variable",
+       y = "Count")+
+  scale_fill_manual(values = c("yes" = "orange", "no" = "blue","Unk" = "green","NA" = "black") )
+
+
+```
+
+
+```{r}
+
+count_data <- data %>% 
+  group_by(SearchInterface) %>% 
+  tally()
+
+ggplot(count_data, aes(x = SearchInterface, y = n, fill = SearchInterface)) +
+  geom_bar(stat = "identity",) +
+  labs(title = "Contains A Search Interface",
+       x = "Specific Variable",
+       y = "Count")+
+  scale_fill_manual(values = c("yes" = "orange", "no" = "blue","yes/no" = "green","NA" = "black") )
+
+
+```
+
+
+```{r}
+
+count_data <- data %>% 
+  group_by(Export) %>% 
+  tally()
+
+ggplot(count_data, aes(x = Export, y = n, fill = Export)) +
+  geom_bar(stat = "identity",) +
+  labs(title = "Exportable",
+       x = "Specific Variable",
+       y = "Count")+
+  scale_fill_manual(values = c("yes" = "orange", "no" = "blue","yes/no" = "green","NA" = "black") )
+
+
+```
+
+
+
+
+
+
+
+
+
+
+
+
